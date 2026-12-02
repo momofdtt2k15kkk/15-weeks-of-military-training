@@ -157,10 +157,12 @@ print("Moi truong san sang. Phien ban Python:", sys.version.split()[0])
 # %%
 # 💻 Ví dụ: một cây quyết định
 class NutQuyetDinh:
-    def __init__(self, cau_hoi, nhanh_dung=None, nhanh_sai=None):
-        self.cau_hoi = cau_hoi
-        self.nhanh_dung = nhanh_dung
-        self.nhanh_sai = nhanh_sai
+    def __init__(self, cau_hoi, nhanh_dung=None, nhanh_sai=None):    #  goc_lech_lan: [Xe co dang lech lan khong?]
+        self.cau_hoi = cau_hoi                                       #             dung /                     \ sai
+        self.nhanh_dung = nhanh_dung                                 #  "Danh lai tranh vat can"      nut_vat_can: [Co vat can phia truoc khong?]
+        self.nhanh_sai = nhanh_sai                                   #           (LÁ)                          dung /                \ sai
+                                                                     #                                         "Phanh khan cap"        "Duy tri toc do"
+                                                                     #                                               (LÁ)                     (LÁ)
 
 
 nut_vat_can = NutQuyetDinh("Co vat can phia truoc khong?", "Phanh khan cap", "Duy tri toc do")
@@ -180,16 +182,18 @@ print("  neu sai, hoi tiep:", goc_lech_lan.nhanh_sai.cau_hoi)
 
 # %%
 # 💻 Ví dụ: dựng tay BST từ 8, 3, 10
-class NutMinhHoa:
-    def __init__(self, gia_tri):
-        self.gia_tri = gia_tri
-        self.trai = None
+class NutMinhHoa:                   #  Một nút vừa tạo:   [ gia_tri ]
+    def __init__(self, gia_tri):    #                      /       \
+        self.gia_tri = gia_tri      #                  trai         phai
+        self.trai = None            #                  None         None   <-- chưa có con
         self.phai = None
 
 
-goc_vd = NutMinhHoa(8)
-goc_vd.trai = NutMinhHoa(3)     # 3 < 8 nên nằm bên trái
-goc_vd.phai = NutMinhHoa(10)    # 10 >= 8 nên nằm bên phải
+goc_vd = NutMinhHoa(8)              #       [ 8 ]          <-- goc_vd
+goc_vd.trai = NutMinhHoa(3)         #      /     \
+goc_vd.phai = NutMinhHoa(10)        #   [ 3 ]   [ 10 ]
+                                    #   3 < 8    10 >= 8
+                                    #   -> trái  -> phải
 
 print(goc_vd.gia_tri, goc_vd.trai.gia_tri, goc_vd.phai.gia_tri)    # 8 3 10
 
@@ -208,14 +212,15 @@ print(goc_vd.gia_tri, goc_vd.trai.gia_tri, goc_vd.phai.gia_tri)    # 8 3 10
 
 # %%
 # 💻 Ví dụ: tìm một giá trị trong BST
-def tim_bst(goc, gia_tri):
-    if goc is None:                          # điều kiện dừng: đi hết cây mà không thấy
-        return False
-    if goc.gia_tri == gia_tri:
-        return True
-    if gia_tri < goc.gia_tri:
-        return tim_bst(goc.trai, gia_tri)    # tìm tiếp nhánh trái
-    return tim_bst(goc.phai, gia_tri)        # tìm tiếp nhánh phải
+def tim_bst(goc, gia_tri):                   #  tim_bst(goc_vd, 9):
+    if goc is None:                          #
+        return False                         #       [ 8 ]       <-- 9 != 8, 9 >= 8 -> tìm tiếp bên phải
+    if goc.gia_tri == gia_tri:               #      /     \
+        return True                          #   [ 3 ]   [ 10 ]  <-- 9 != 10, 9 < 10 -> tìm tiếp bên trái
+    if gia_tri < goc.gia_tri:                #            /
+        return tim_bst(goc.trai, gia_tri)    #         None      <-- goc is None: đi hết cây không thấy -> False
+    return tim_bst(goc.phai, gia_tri)        #
+                                             #  tim_bst(goc_vd, 3): 3 < 8 -> sang trái, gặp [ 3 ] -> True
 
 
 print(tim_bst(goc_vd, 3))    # True
@@ -234,14 +239,14 @@ print(tim_bst(goc_vd, 9))    # False
 
 # %%
 # 💻 Ví dụ: chèn vào BST bằng đệ quy
-def chen_vd(goc, gia_tri):
-    if goc is None:
-        return NutMinhHoa(gia_tri)                       # chỗ trống: tạo nút mới
-    if gia_tri < goc.gia_tri:
-        goc.trai = chen_vd(goc.trai, gia_tri)            # gán lại kết quả
-    else:
-        goc.phai = chen_vd(goc.phai, gia_tri)
-    return goc                                           # luôn trả về chính nút này
+def chen_vd(goc, gia_tri):                       #  chen_vd(goc_vd, 9):
+    if goc is None:                              #
+        return NutMinhHoa(gia_tri)               #       [ 8 ]       <-- 9 >= 8 -> rẽ phải
+    if gia_tri < goc.gia_tri:                    #      /     \
+        goc.trai = chen_vd(goc.trai, gia_tri)    #   [ 3 ]   [ 10 ]  <-- 9 < 10 -> rẽ trái
+    else:                                        #            /
+        goc.phai = chen_vd(goc.phai, gia_tri)    #         [ 9 ]     <-- 10.trai đang là None: tạo nút mới,
+    return goc                                   #                       gán vào 10.trai, rồi [ 10 ] trả về chính nó
 
 
 goc_vd = chen_vd(goc_vd, 9)
@@ -256,25 +261,31 @@ print(goc_vd.phai.trai.gia_tri)    # 9
 
 # %%
 # 💻 Ví dụ: chiều cao, các lá, duyệt trung thứ tự
-def chieu_cao(goc):
-    if goc is None:
-        return 0
-    return 1 + max(chieu_cao(goc.trai), chieu_cao(goc.phai))
+def chieu_cao(goc):                                                                       #  chieu_cao(goc_vd):
+    if goc is None:                                                                       #     [ 8 ]          <-- 1 + max(1, 2) = 3
+        return 0                                                                          #    /     \
+    return 1 + max(chieu_cao(goc.trai), chieu_cao(goc.phai))                              # [ 3 ]   [ 10 ]     <-- [3]: 1 + max(0, 0) = 1    [10]: 1 + max(1, 0) = 2
+                                                                                          #          /   \
+                                                                                          #       [ 9 ]  None  <-- [9]: 1 + max(0, 0) = 1    None: 0
+def cac_la(goc):                                                                          #  cac_la(goc_vd):
+    if goc is None:                                                                       #     [ 8 ]          <-- không phải lá (có 2 con) -> gọi trái + phải
+        return []                                                                         #    /     \
+    if goc.trai is None and goc.phai is None:                                             # [ 3 ]   [ 10 ]     <-- [10] không phải lá (có con 9) -> gọi trái + phải
+        return [goc.gia_tri]                                                              # (LÁ)     /   \
+    return cac_la(goc.trai) + cac_la(goc.phai)                                            #       [ 9 ]  None  <-- None trả []
+                                                                                          #       (LÁ)
+                                                                                          #  kết quả: [3] + ([9] + []) = [3, 9]
+def duyet_trung_thu_tu(goc):                                                              #  duyet_trung_thu_tu(goc_vd): trái -> nút -> phải
+    if goc is None:                                                                       #     [ 8 ]
+        return []                                                                         #    /     \
+    return duyet_trung_thu_tu(goc.trai) + [goc.gia_tri] + duyet_trung_thu_tu(goc.phai)    # [ 3 ]   [ 10 ]     <-- ở [10]: [9] + [10] + [] = [9, 10]
+                                                                                          #          /
+                                                                                          #       [ 9 ]        <-- ở [8]: [3] + [8] + [9, 10] = [3, 8, 9, 10]
 
 
-def cac_la(goc):
-    if goc is None:
-        return []
-    if goc.trai is None and goc.phai is None:
-        return [goc.gia_tri]
-    return cac_la(goc.trai) + cac_la(goc.phai)
-
-
-def duyet_trung_thu_tu(goc):
-    if goc is None:
-        return []
-    return duyet_trung_thu_tu(goc.trai) + [goc.gia_tri] + duyet_trung_thu_tu(goc.phai)
-
+print(chieu_cao(goc_vd))               # 3
+print(cac_la(goc_vd))                  # [3, 9]
+print(duyet_trung_thu_tu(goc_vd))      # [3, 8, 9, 10]
 
 goc_mau = None
 for gia_tri in [5, 2, 7, 1, 3]:
@@ -293,10 +304,15 @@ print(duyet_trung_thu_tu(goc_mau))     # [1, 2, 3, 5, 7]
 
 # %%
 # 💻 Ví dụ: chèn dữ liệu đã sắp tăng dần
-goc_chuoi = None
-for gia_tri in [1, 2, 3, 4, 5]:
-    goc_chuoi = chen_vd(goc_chuoi, gia_tri)
-
+goc_chuoi = None                               #  [ 1 ]                    <-- tầng 1
+for gia_tri in [1, 2, 3, 4, 5]:                #       \
+    goc_chuoi = chen_vd(goc_chuoi, gia_tri)    #       [ 2 ]               <-- 2 >= 1: rẽ phải
+                                               #            \
+                                               #            [ 3 ]          <-- 3 >= 1, 3 >= 2: rẽ phải 2 lần
+                                               #                 \
+                                               #                 [ 4 ]
+                                               #                      \
+                                               #                      [ 5 ]   <-- tầng 5, nhánh trái nút nào cũng None
 print(chieu_cao(goc_chuoi))    # 5, cây thành chuỗi: mỗi nút chỉ có con phải
 
 # %% [markdown]
@@ -420,6 +436,13 @@ def tim_nho_nhat(goc):
     return goc.gia_tri
 
 
+# Cây đúng sau khi chèn 5, 3, 8, 1, 4:
+#
+#          [ 5 ]
+#         /     \
+#      [ 3 ]   [ 8 ]          duyệt trung thứ tự: [1, 3, 4, 5, 8]
+#      /   \                  nhỏ nhất: 1
+#   [ 1 ] [ 4 ]
 goc_thu = None
 for gia_tri in [5, 3, 8, 1, 4]:
     goc_thu = chen_bst(goc_thu, gia_tri)
@@ -541,12 +564,13 @@ kiem_tra_1_5(cao_theo_thoi_gian, cao_da_sap)
 
 # %%
 # 💻 Ví dụ: một đồ thị nhỏ bằng danh sách kề
-mang_luoi_duong = {
-    "Nut A": ["Nut B", "Nut C"],
-    "Nut B": ["Nut A", "Nut D"],
-    "Nut C": ["Nut A", "Nut D"],
-    "Nut D": ["Nut B", "Nut C", "Dich"],
-}
+mang_luoi_duong = {                         #         Nut A            <-- kề: Nut B, Nut C
+    "Nut A": ["Nut B", "Nut C"],            #        /     \
+    "Nut B": ["Nut A", "Nut D"],            #    Nut B     Nut C        <-- mỗi đường nối ghi ở cả hai đầu:
+    "Nut C": ["Nut A", "Nut D"],            #        \     /                Nut B có Nut A, Nut A có Nut B
+    "Nut D": ["Nut B", "Nut C", "Dich"],    #         Nut D            <-- kề: Nut B, Nut C, Dich
+}                                           #           |
+                                            #         Dich             <-- chỉ nằm trong list của Nut D, không có khoá riêng
 
 print("Cac dinh ke voi Nut A:", mang_luoi_duong["Nut A"])
 print("Nut B" in mang_luoi_duong["Nut A"] and "Nut A" in mang_luoi_duong["Nut B"])    # True
@@ -559,12 +583,14 @@ print("Nut B" in mang_luoi_duong["Nut A"] and "Nut A" in mang_luoi_duong["Nut B"
 
 # %%
 # 💻 Ví dụ: đồ thị có trọng số
-duong_co_khoang_cach = {
-    "Nut A": {"Nut B": 5, "Nut C": 2},
-    "Nut B": {"Nut A": 5, "Nut D": 3},
-    "Nut C": {"Nut A": 2, "Nut D": 6},
-    "Nut D": {"Nut B": 3, "Nut C": 6},
-}
+duong_co_khoang_cach = {                  #         Nut A
+    "Nut A": {"Nut B": 5, "Nut C": 2},    #      5 /     \ 2      <-- số trên cạnh là khoảng cách
+    "Nut B": {"Nut A": 5, "Nut D": 3},    #    Nut B     Nut C
+    "Nut C": {"Nut A": 2, "Nut D": 6},    #      3 \     / 6
+    "Nut D": {"Nut B": 3, "Nut C": 6},    #         Nut D
+}                                         #
+                                          #  Nut A -> Nut B -> Nut D: 5 + 3 = 8
+                                          #  Nut A -> Nut C -> Nut D: 2 + 6 = 8
 
 print(duong_co_khoang_cach["Nut A"]["Nut C"])    # 2: khoảng cách từ Nut A tới Nut C
 
@@ -577,13 +603,16 @@ print(duong_co_khoang_cach["Nut A"]["Nut C"])    # 2: khoảng cách từ Nut A 
 
 # %%
 # 💻 Ví dụ: DFS ghi lại thứ tự thăm
-def duyet_dfs(do_thi, dinh, da_tham, thu_tu):
-    da_tham.add(dinh)
-    thu_tu.append(dinh)
-    for lang_gieng in do_thi.get(dinh, []):
-        if lang_gieng not in da_tham:
-            duyet_dfs(do_thi, lang_gieng, da_tham, thu_tu)
-    return thu_tu
+def duyet_dfs(do_thi, dinh, da_tham, thu_tu):                 #  duyet_dfs(mang_luoi_duong, "Nut A", set(), [])
+    da_tham.add(dinh)                                         #  (số trong ngoặc là thứ tự thăm)
+    thu_tu.append(dinh)                                       #
+    for lang_gieng in do_thi.get(dinh, []):                   #          (1) Nut A
+        if lang_gieng not in da_tham:                         #             /     \
+            duyet_dfs(do_thi, lang_gieng, da_tham, thu_tu)    #  (2) Nut B       Nut C (4)   <-- tới Nut C: A, D đã thăm, hết đường, lùi về Nut D
+    return thu_tu                                             #             \     /
+                                                              #          (3) Nut D               <-- kề B (đã thăm), C (đi), Dich (đi sau khi lùi về)
+                                                              #               |
+                                                              #          (5) Dich
 
 
 print(duyet_dfs(mang_luoi_duong, "Nut A", set(), []))
@@ -607,23 +636,24 @@ print(duyet_dfs(mang_luoi_duong, "Nut A", set(), []))
 
 # %%
 # 💻 Ví dụ: đếm số đỉnh đi tới được
-def dem_so_dinh_toi_duoc(do_thi, dinh_bat_dau, da_tham=None):
-    if da_tham is None:
-        da_tham = set()
-    da_tham.add(dinh_bat_dau)
-    for lang_gieng in do_thi.get(dinh_bat_dau, []):
-        if lang_gieng not in da_tham:
-            dem_so_dinh_toi_duoc(do_thi, lang_gieng, da_tham)
-    return len(da_tham)
+def dem_so_dinh_toi_duoc(do_thi, dinh_bat_dau, da_tham=None):    #  dem_so_dinh_toi_duoc(mang_luoi_duong, "Nut A"):
+    if da_tham is None:                                          #  <-- chỉ lời gọi đầu tiên có da_tham là None: tạo set rỗng
+        da_tham = set()                                          #
+    da_tham.add(dinh_bat_dau)                                    #  da_tham lớn dần qua các lớp:
+    for lang_gieng in do_thi.get(dinh_bat_dau, []):              #    {A} -> {A, B} -> {A, B, D} -> {A, B, D, C} -> {A, B, D, C, Dich}
+        if lang_gieng not in da_tham:                            #  <-- đỉnh đã có trong set thì bỏ qua
+            dem_so_dinh_toi_duoc(do_thi, lang_gieng, da_tham)    #  <-- truyền chính set đó xuống, lớp dưới thêm vào thì lớp trên cũng thấy
+    return len(da_tham)                                          #  len({A, B, D, C, Dich}) = 5
 
 
 print(dem_so_dinh_toi_duoc(mang_luoi_duong, "Nut A"))    # 5: Nut A, B, C, D và Dich
 
 # %%
 # 💻 Ví dụ: duyệt không đánh dấu đỉnh đã đi qua
-def di_khong_danh_dau(do_thi, dinh):
-    for lang_gieng in do_thi.get(dinh, []):
-        di_khong_danh_dau(do_thi, lang_gieng)
+def di_khong_danh_dau(do_thi, dinh):             #  di_khong_danh_dau(mang_luoi_duong, "Nut A"):
+    for lang_gieng in do_thi.get(dinh, []):      #    Nut A -> Nut B -> Nut A -> Nut B -> Nut A -> ...
+        di_khong_danh_dau(do_thi, lang_gieng)    #  <-- không nhớ đã đi qua Nut A nên gọi lại mãi,
+                                                 #      tới khoảng 1000 lớp thì Python dừng với RecursionError
 
 
 try:
@@ -639,15 +669,15 @@ except RecursionError as loi:
 
 # %%
 # 💻 Ví dụ: mạng ECU dùng cho các bài tập
-mang_ecu = {
-    "ECU": ["CAN", "Pin"],
-    "CAN": ["ECU", "ABS", "LiDAR", "GPS"],
-    "ABS": ["CAN", "BanhTruoc"],
-    "BanhTruoc": ["ABS"],
-    "LiDAR": ["CAN"],
-    "GPS": ["CAN"],
-    "Pin": ["ECU"],
-}
+mang_ecu = {                                  #              ECU ---- Pin
+    "ECU": ["CAN", "Pin"],                    #               |
+    "CAN": ["ECU", "ABS", "LiDAR", "GPS"],    #              CAN             <-- đường truyền chung, nối 4 module
+    "ABS": ["CAN", "BanhTruoc"],              #           /   |   \
+    "BanhTruoc": ["ABS"],                     #        ABS  LiDAR  GPS
+    "LiDAR": ["CAN"],                         #         |
+    "GPS": ["CAN"],                           #     BanhTruoc                <-- chỉ nối với ABS
+    "Pin": ["ECU"],                           #
+}                                             #  7 module, 6 đường nối, mỗi đường ghi ở cả hai đầu
 
 print(mang_ecu["ECU"])    # ['CAN', 'Pin']
 
@@ -748,9 +778,9 @@ def dem_so_dinh_toi_duoc(do_thi, dinh_bat_dau, da_tham=None):
     return len(da_tham)
 
 
-thu(dem_so_dinh_toi_duoc, mang_ecu, "ECU")
-thu(dem_so_dinh_toi_duoc, mang_luoi_duong, "Nut A")
-thu(dem_so_dinh_toi_duoc, {"A": []}, "A")
+thu(dem_so_dinh_toi_duoc, mang_ecu, "ECU")              # đúng: 7
+thu(dem_so_dinh_toi_duoc, mang_luoi_duong, "Nut A")     # đúng: 5
+thu(dem_so_dinh_toi_duoc, {"A": []}, "A")               # đúng: 1
 
 # %%
 kiem_tra_2_3(dem_so_dinh_toi_duoc)
@@ -762,17 +792,21 @@ kiem_tra_2_3(dem_so_dinh_toi_duoc)
 
 # %%
 # 💻 Ví dụ: đếm số đường đi
-def dem_so_duong_di(do_thi, diem_dau, diem_cuoi, duong_di=None):
-    if duong_di is None:
-        duong_di = []
-    duong_di = duong_di + [diem_dau]                  # list mới cho nhánh này
-    if diem_dau == diem_cuoi:
-        return 1
-    tong = 0
-    for lang_gieng in do_thi.get(diem_dau, []):
-        if lang_gieng not in duong_di:                # không đi lại đỉnh đã có trên đường này
-            tong += dem_so_duong_di(do_thi, lang_gieng, diem_cuoi, duong_di)
-    return tong
+def dem_so_duong_di(do_thi, diem_dau, diem_cuoi, duong_di=None):                                  #  dem_so_duong_di(mang_luoi_duong, "Nut A", "Dich")
+    if duong_di is None:                                                                          #  (viết tắt A = "Nut A"; mỗi nhánh mang duong_di riêng)
+        duong_di = []                                                                             #
+    duong_di = duong_di + [diem_dau]                  # list mới cho nhánh này                    #  [A]
+    if diem_dau == diem_cuoi:                                                                     #   |- B: [A, B]
+        return 1                                                                                  #   |   `- D: [A, B, D]
+    tong = 0                                                                                      #   |      |- B: đã có trên đường, bỏ
+    for lang_gieng in do_thi.get(diem_dau, []):                                                   #   |      |- C: [A, B, D, C]        <-- A, D đều đã có trên đường: trả 0
+        if lang_gieng not in duong_di:                # không đi lại đỉnh đã có trên đường này    #   |      `- Dich: [A, B, D, Dich]  <-- gặp đích: trả 1
+            tong += dem_so_duong_di(do_thi, lang_gieng, diem_cuoi, duong_di)                      #   `- C: [A, C]
+    return tong                                                                                   #       `- D: [A, C, D]              <-- D có ở nhánh B, nhưng không có trong [A, C]: vẫn đi được
+                                                                                                  #          |- B: [A, C, D, B]        <-- A, D đều đã có trên đường: trả 0
+                                                                                                  #          |- C: đã có trên đường, bỏ
+                                                                                                  #          `- Dich: [A, C, D, Dich]  <-- gặp đích: trả 1
+                                                                                                  #  tong ở Nut A = 1 + 1 = 2
 
 
 print(dem_so_duong_di(mang_luoi_duong, "Nut A", "Dich"))    # 2
@@ -804,6 +838,12 @@ print(dem_so_duong_di(mang_luoi_duong, "Nut A", "Dich"))    # 2
 # **Bộ chấm:** gọi hàm 5 lần, gồm hai lần trên mạng ECU và `mang_luoi_duong`.
 
 # %%
+# Ví dụ tim_tat_ca_duong_di(mang_luoi_duong, "Nut A", "Dich"), cùng cây nhánh như dem_so_duong_di:
+#   chỗ dem_so_duong_di trả 1  -> hàm này trả [duong_di], ví dụ [["Nut A", "Nut B", "Nut D", "Dich"]]
+#   chỗ dem_so_duong_di trả 0  -> hàm này trả []
+#   chỗ dem_so_duong_di cộng   -> hàm này nối list:
+#       [["Nut A", "Nut B", "Nut D", "Dich"]] + [["Nut A", "Nut C", "Nut D", "Dich"]]
+#       = [["Nut A", "Nut B", "Nut D", "Dich"], ["Nut A", "Nut C", "Nut D", "Dich"]]
 def tim_tat_ca_duong_di(do_thi, diem_dau, diem_cuoi, duong_di=None):
     # TODO: cùng khung dem_so_duong_di; gặp đích thì trả [duong_di], còn lại ghép kết quả các nhánh
     pass  # Bỏ pass khi hoàn thiện hàm
@@ -830,16 +870,16 @@ kiem_tra_2_4(tim_tat_ca_duong_di)
 from collections import deque
 
 
-def duyet_bfs(do_thi, dinh_bat_dau):
-    da_tham = [dinh_bat_dau]
-    hang_doi = deque([dinh_bat_dau])
-    while hang_doi:
-        dinh = hang_doi.popleft()
-        for lang_gieng in do_thi[dinh]:
-            if lang_gieng not in da_tham:
-                da_tham.append(lang_gieng)
-                hang_doi.append(lang_gieng)
-    return da_tham
+def duyet_bfs(do_thi, dinh_bat_dau):           #  duyet_bfs(mang_ecu, "ECU"), mỗi vòng while:
+    da_tham = [dinh_bat_dau]                   #
+    hang_doi = deque([dinh_bat_dau])           #  lấy ra       thêm vào hàng          hang_doi sau vòng
+    while hang_doi:                            #  ECU          CAN, Pin               [CAN, Pin]
+        dinh = hang_doi.popleft()              #  CAN          ABS, LiDAR, GPS        [Pin, ABS, LiDAR, GPS]
+        for lang_gieng in do_thi[dinh]:        #  Pin          (ECU đã thăm)          [ABS, LiDAR, GPS]
+            if lang_gieng not in da_tham:      #  ABS          BanhTruoc              [LiDAR, GPS, BanhTruoc]
+                da_tham.append(lang_gieng)     #  LiDAR        (CAN đã thăm)          [GPS, BanhTruoc]
+                hang_doi.append(lang_gieng)    #  GPS          (CAN đã thăm)          [BanhTruoc]
+    return da_tham                             #  BanhTruoc    (ABS đã thăm)          []  -> hết hàng, dừng
 
 
 print(duyet_bfs(mang_ecu, "ECU"))
@@ -883,10 +923,14 @@ print(duyet_bfs(mang_ecu, "ECU"))
 import time
 
 
-def fib_khong_memo(n):
-    if n <= 1:
-        return n
-    return fib_khong_memo(n - 1) + fib_khong_memo(n - 2)
+def fib_khong_memo(n):                                      #  fib_khong_memo(4), 9 lời gọi:
+    if n <= 1:                                              #               fib(4)
+        return n                                            #             /        \
+    return fib_khong_memo(n - 1) + fib_khong_memo(n - 2)    #        fib(3)         fib(2)     <-- fib(2) tính lần 2
+                                                            #        /    \         /    \
+                                                            #   fib(2)   fib(1)  fib(1) fib(0)
+                                                            #   /    \
+                                                            # fib(1) fib(0)                    <-- n <= 1: trả luôn n
 
 
 bat_dau = time.perf_counter()
@@ -907,24 +951,32 @@ print("khong nho ket qua:", round(time.perf_counter() - bat_dau, 3), "giay")
 
 # %%
 # 💻 Ví dụ: đếm số lời gọi với và không có cache
-def fib_dem(n, dem):
-    dem.append(n)
-    if n <= 1:
-        return n
-    return fib_dem(n - 1, dem) + fib_dem(n - 2, dem)
+def fib_dem(n, dem):                                                                     #  fib_dem(4, dem): cây lời gọi như fib_khong_memo(4)
+    dem.append(n)                                                                        #  dem = [4, 3, 2, 1, 0, 1, 2, 1, 0]   (9 lời gọi)
+    if n <= 1:                                                                           #  số 2 có mặt 2 lần trong dem: fib(2) bị tính 2 lần
+        return n                                                                         #
+    return fib_dem(n - 1, dem) + fib_dem(n - 2, dem)                                     #
+                                                                                         #
+                                                                                         #
+def fib_cache_dem(n, cache, dem):                                                        #  fib_cache_dem(4, {}, dem):
+    dem.append(n)                                                                        #               fib(4)
+    if n in cache:                                                                       #             /        \
+        return cache[n]                                                                  #        fib(3)         fib(2)     <-- có trong cache: trả cache[2], không gọi tiếp
+    if n <= 1:                                                                           #        /    \
+        ket_qua = n                                                                      #   fib(2)   fib(1)                <-- có trong cache: trả cache[1]
+    else:                                                                                #   /    \
+        ket_qua = fib_cache_dem(n - 1, cache, dem) + fib_cache_dem(n - 2, cache, dem)    # fib(1) fib(0)                    <-- tính lần đầu, ghi cache[1], cache[0]
+    cache[n] = ket_qua                                                                   #
+    return ket_qua                                                                       #  dem = [4, 3, 2, 1, 0, 1, 2]   (7 lời gọi, bản không cache: 9)
 
 
-def fib_cache_dem(n, cache, dem):
-    dem.append(n)
-    if n in cache:
-        return cache[n]
-    if n <= 1:
-        ket_qua = n
-    else:
-        ket_qua = fib_cache_dem(n - 1, cache, dem) + fib_cache_dem(n - 2, cache, dem)
-    cache[n] = ket_qua
-    return ket_qua
+dem_4 = []
+fib_dem(4, dem_4)
+print(dem_4)                                      # [4, 3, 2, 1, 0, 1, 2, 1, 0]
 
+dem_4_cache = []
+fib_cache_dem(4, {}, dem_4_cache)
+print(dem_4_cache)                                # [4, 3, 2, 1, 0, 1, 2]
 
 dem_khong_cache = []
 dem_co_cache = []
@@ -939,16 +991,16 @@ print(len(dem_khong_cache), len(dem_co_cache))    # 21891 39
 
 # %%
 # 💻 Ví dụ: số cách leo thang, có cache
-def so_cach_leo_thang(n, cache=None):
-    if cache is None:
-        cache = {}
-    if n in cache:                  # đã tính rồi: lấy ra, không tính lại
-        return cache[n]
-    if n <= 1:                      # điều kiện dừng
-        return 1
-    ket_qua = so_cach_leo_thang(n - 1, cache) + so_cach_leo_thang(n - 2, cache)
-    cache[n] = ket_qua              # ghi vào trước khi trả về
-    return ket_qua
+def so_cach_leo_thang(n, cache=None):                                              #  so_cach_leo_thang(3), viết tắt cach(n):
+    if cache is None:                                                              #
+        cache = {}                                                                 #            cach(3)            <-- 2 + 1 = 3, ghi cache[3] = 3
+    if n in cache:                  # đã tính rồi: lấy ra, không tính lại          #           /       \
+        return cache[n]                                                            #       cach(2)     cach(1)     <-- n <= 1: trả 1, không ghi cache
+    if n <= 1:                      # điều kiện dừng                               #       /     \
+        return 1                                                                   #   cach(1)  cach(0)            <-- trả 1 và 1; cach(2) = 2, ghi cache[2] = 2
+    ket_qua = so_cach_leo_thang(n - 1, cache) + so_cach_leo_thang(n - 2, cache)    #
+    cache[n] = ket_qua              # ghi vào trước khi trả về                     #  thứ tự ghi: cache[2] trước, cache[3] sau; cuối cùng cache = {2: 2, 3: 3}
+    return ket_qua                                                                 #  n lớn hơn thì nhánh phải gặp lại n đã có trong cache và trả ngay
 
 
 print(so_cach_leo_thang(5))     # 8
@@ -980,11 +1032,11 @@ print(so_cach_leo_thang(30))    # 1346269, chạy gần như tức thì
 from functools import lru_cache
 
 
-@lru_cache(maxsize=None)
-def so_cach_leo_thang_lru(n):
-    if n <= 1:
-        return 1
-    return so_cach_leo_thang_lru(n - 1) + so_cach_leo_thang_lru(n - 2)
+@lru_cache(maxsize=None)                                                  #  Python tự làm việc của cache = {} ở ô trên.
+def so_cach_leo_thang_lru(n):                                             #  Ví dụ nếu gọi so_cach_leo_thang_lru(5) trên cache trống:
+    if n <= 1:                                                            #    tính lần đầu n = 5, 4, 3, 2, 1, 0      -> misses = 6
+        return 1                                                          #    gặp lại n = 1, 2, 3 đã nhớ               -> hits = 3
+    return so_cach_leo_thang_lru(n - 1) + so_cach_leo_thang_lru(n - 2)    #  Với n = 30: misses = 31, hits = 28 (dòng in ở dưới)
 
 
 print(so_cach_leo_thang_lru(30))
@@ -1088,9 +1140,9 @@ def so_cach_leo_thang(n, cache=None):
     return ket_qua
 
 
-thu(so_cach_leo_thang, 0)
-thu(so_cach_leo_thang, 5)
-thu(so_cach_leo_thang, 10)
+thu(so_cach_leo_thang, 0)     # đúng: 1
+thu(so_cach_leo_thang, 5)     # đúng: 8
+thu(so_cach_leo_thang, 10)    # đúng: 89
 
 # %%
 kiem_tra_3_3(so_cach_leo_thang)
@@ -1132,21 +1184,25 @@ kiem_tra_3_3(so_cach_leo_thang)
 # **Bộ chấm:** 7 kịch bản, gồm gọi hai lần trên cùng một mạng, và kiểm tra mạng truyền vào không bị đổi.
 
 # %%
-def tap_toi_duoc(do_thi, dinh, da_tham=None):
-    if da_tham is None:
-        da_tham = set()
-    da_tham.add(dinh)
-    for lang_gieng in do_thi.get(dinh, []):
-        if lang_gieng not in da_tham:
-            tap_toi_duoc(do_thi, lang_gieng, da_tham)
-    return da_tham
-
-
-def module_mat_lien_lac(mang, module_hong):
-    mang_con_lai = mang
-    del mang_con_lai[module_hong]
-    toi_duoc = tap_toi_duoc(mang_con_lai, "ECU")
-    return set(mang_con_lai) - toi_duoc
+def tap_toi_duoc(do_thi, dinh, da_tham=None):            #  Giống dem_so_dinh_toi_duoc nhưng trả về chính set, không đếm.
+    if da_tham is None:                                  #  tap_toi_duoc(mang_ecu, "ECU")
+        da_tham = set()                                  #    -> {"ECU", "CAN", "ABS", "BanhTruoc", "LiDAR", "GPS", "Pin"}
+    da_tham.add(dinh)                                    #
+    for lang_gieng in do_thi.get(dinh, []):              #
+        if lang_gieng not in da_tham:                    #
+            tap_toi_duoc(do_thi, lang_gieng, da_tham)    #
+    return da_tham                                       #
+                                                         #  Ví dụ module_mat_lien_lac(mang_ecu, "ABS"):
+                                                         #              ECU ---- Pin
+def module_mat_lien_lac(mang, module_hong):              #               |
+    mang_con_lai = mang                                  #              CAN
+    del mang_con_lai[module_hong]                        #           /   |   \
+    toi_duoc = tap_toi_duoc(mang_con_lai, "ECU")         #        (ABS) LiDAR  GPS     <-- ABS hỏng, khoá "ABS" bị xoá khỏi mạng
+    return set(mang_con_lai) - toi_duoc                  #         |
+                                                         #     BanhTruoc               <-- không còn đường về ECU
+                                                         #  set(mang_con_lai) = {"ECU", "CAN", "BanhTruoc", "LiDAR", "GPS", "Pin"}
+                                                         #  toi_duoc          = {"ECU", "CAN", "ABS", "LiDAR", "GPS", "Pin"}
+                                                         #  hiệu (lấy phần có ở trên, không có ở dưới) = {"BanhTruoc"}
 
 
 mang_thu = dict(mang_ecu)
