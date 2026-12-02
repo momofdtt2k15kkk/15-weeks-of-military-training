@@ -227,15 +227,27 @@ print(tim_bst(goc_vd, 3))    # True
 print(tim_bst(goc_vd, 9))    # False
 
 # %% [markdown]
-# Chèn khác tìm ở hai chỗ: gặp `goc is None` thì tạo nút mới thay vì trả `False`, và sau khi rẽ xong phải
-# gán kết quả lại vào `goc.trai` hoặc `goc.phai` rồi `return goc`. Vết chạy chèn `9` vào cây `goc_vd`:
+# **Chạy từng bước `tim_bst(goc_vd, 9)`** trên cây `8, 3, 10`:
 #
-# | Bước | Đang ở nút | So `9` với `gia_tri` | Việc |
-# |---|---|---|---|
-# | 1 | gốc `8` | `9 >= 8` | rẽ phải, sang nút `10` |
-# | 2 | nút `10` | `9 < 10` | rẽ trái; `10.trai` đang là `None` → tạo nút mới `9`, trả về, gán vào `10.trai` |
-# | 3 | trở về nút `10` | | `return goc`, nút `10` giờ có con trái `9` |
-# | 4 | trở về gốc `8` | | `goc.phai = (nút 10)`, `return goc`, cây có thêm nút `9` |
+# ```
+#       [ 8 ]
+#      /     \
+#   [ 3 ]   [ 10 ]
+# ```
+#
+# 1. **Bắt đầu tại gốc `8`:** `goc` không phải `None`, `8` khác `9`. `9 < 8` sai nên chạy dòng cuối:
+#    `return tim_bst(nút 10, 9)` *(tạm dừng chờ lời gọi này trả về)*.
+# 2. **Tại nút `10`:** `10` khác `9`. `9 < 10` đúng nên chạy `return tim_bst(10.trai, 9)`. Nút `10` chưa có
+#    con trái, `10.trai` là `None`.
+# 3. **Tại `None`:** `goc is None` đúng, trả `False`.
+# 4. **Trả ngược lên:** nút `10` nhận `False` và trả tiếp `False`, gốc `8` cũng trả `False`. Kết quả: `False`.
+#
+# Với `tim_bst(goc_vd, 3)`: tại gốc `8`, `3 < 8` nên gọi `tim_bst(nút 3, 3)`. Tại nút `3`, `3 == 3` nên trả
+# `True`, gốc `8` trả tiếp `True`.
+
+# %% [markdown]
+# Chèn khác tìm ở hai chỗ: gặp `goc is None` thì tạo nút mới thay vì trả `False`, và sau khi rẽ xong phải
+# gán kết quả lại vào `goc.trai` hoặc `goc.phai` rồi `return goc`.
 
 # %%
 # 💻 Ví dụ: chèn vào BST bằng đệ quy
@@ -251,6 +263,30 @@ def chen_vd(goc, gia_tri):                       #  chen_vd(goc_vd, 9):
 
 goc_vd = chen_vd(goc_vd, 9)
 print(goc_vd.phai.trai.gia_tri)    # 9
+
+# %% [markdown]
+# **Chạy từng bước `chen_vd(goc_vd, 9)`:**
+#
+# ```
+#   Trước:                 Sau:
+#       [ 8 ]                  [ 8 ]
+#      /     \                /     \
+#   [ 3 ]   [ 10 ]         [ 3 ]   [ 10 ]
+#                                   /
+#                                [ 9 ]
+# ```
+#
+# 1. **Bắt đầu tại gốc `8`:** `goc` không phải `None`. `9 < 8` sai nên vào nhánh `else`:
+#    `goc.phai = chen_vd(nút 10, 9)` *(tạm dừng, chờ lời gọi bên phải trả về rồi mới gán)*.
+# 2. **Tại nút `10`:** `9 < 10` đúng nên chạy `goc.trai = chen_vd(10.trai, 9)`. `10.trai` đang là `None`.
+# 3. **Tại `None`:** `goc is None` đúng, tạo `NutMinhHoa(9)` và trả nút mới này về.
+# 4. **Trả về nút `10`:** dòng `goc.trai = ...` nhận nút `9`, nên `10.trai` giờ là nút `9`. Chạy `return goc`,
+#    trả về chính nút `10`.
+# 5. **Trả về gốc `8`:** dòng `goc.phai = ...` nhận lại nút `10` (vẫn là nút cũ, giờ có thêm con `9`). Chạy
+#    `return goc`, trả về gốc `8`, gán lại vào `goc_vd`.
+#
+# Nếu bỏ phần gán ở bước 4 (chỉ viết `chen_vd(goc.trai, gia_tri)`), nút `9` được tạo ở bước 3 rồi bị bỏ đi, vì
+# không có dòng nào nối nó vào nút `10`.
 
 # %% [markdown]
 # Ba hàm duyệt cây, mỗi hàm là đệ quy hai nhánh giống `de_quy_hai_nhanh` đã gặp:
@@ -296,6 +332,54 @@ print(cac_la(goc_mau))                 # [1, 3, 7]
 print(duyet_trung_thu_tu(goc_mau))     # [1, 2, 3, 5, 7]
 
 # %% [markdown]
+# **Chạy từng bước trên cây `8, 3, 10, 9` (`goc_vd`)**
+#
+# ```
+#       [ 8 ]
+#      /     \
+#   [ 3 ]   [ 10 ]
+#            /
+#         [ 9 ]
+# ```
+#
+# **a) `chieu_cao(goc_vd)`**
+#
+# 1. **Bắt đầu tại gốc `8`:** hàm tách thành `1 + max(chieu_cao(nút 3), chieu_cao(nút 10))` *(tạm dừng chờ
+#    2 bên tính xong)*.
+# 2. **Tính nhánh trái `chieu_cao(nút 3)`:**
+#    - Nút `3` có cả hai con đều là `None`, nên tách thành `1 + max(chieu_cao(None), chieu_cao(None))`.
+#    - `chieu_cao(None)` trả `0`. Thay kết quả vào: `1 + max(0, 0)` = `1`.
+# 3. **Tính nhánh phải `chieu_cao(nút 10)`:**
+#    - Nút `10` tách thành: `1 + max(chieu_cao(nút 9), chieu_cao(None))`.
+#    - Tính tiếp `chieu_cao(nút 9)`: vì `9` không có con nên trả về `1 + max(0, 0)` = `1`.
+#    - Thay ngược lên nút `10`: `1 + max(1, 0)` = `2`.
+# 4. **Ghép lại tại gốc `8`:** `1 + max(1, 2)` = `3`.
+#
+# **b) `cac_la(goc_vd)`**
+#
+# 1. **Bắt đầu tại gốc `8`:** `8` có con nên không phải lá. Hàm tách thành `cac_la(nút 3) + cac_la(nút 10)`
+#    *(tạm dừng chờ 2 bên tính xong)*.
+# 2. **Tính nhánh trái `cac_la(nút 3)`:** nút `3` có cả hai con đều là `None`, đúng điều kiện lá, trả `[3]`.
+# 3. **Tính nhánh phải `cac_la(nút 10)`:**
+#    - Nút `10` có con trái `9` nên không phải lá, tách thành: `cac_la(nút 9) + cac_la(None)`.
+#    - Tính tiếp `cac_la(nút 9)`: `9` không có con nên là lá, trả `[9]`. `cac_la(None)` trả `[]`.
+#    - Thay ngược lên nút `10`: `[9] + []` = `[9]`.
+# 4. **Ghép tất cả lại tại gốc `8`:** `[3] + [9]` = `[3, 9]`.
+#
+# **c) `duyet_trung_thu_tu(goc_vd)`** (viết tắt là `duyet`)
+#
+# 1. **Bắt đầu tại gốc `8`:** hàm tách làm 3 phần: `duyet(nút 3) + [8] + duyet(nút 10)` *(tạm dừng chờ 2 bên
+#    tính xong)*.
+# 2. **Tính nhánh trái `duyet(nút 3)`:**
+#    - Nút `3` có cả hai chân đều là `None`, nên nó tách thành: `duyet(None) + [3] + duyet(None)`.
+#    - Thay kết quả vào: `[] + [3] + []` = `[3]`.
+# 3. **Tính nhánh phải `duyet(nút 10)`:**
+#    - Nút `10` tách thành: `duyet(nút 9) + [10] + duyet(None)`.
+#    - Tính tiếp `duyet(nút 9)`: vì `9` không có con nên trả về `[] + [9] + []` = `[9]`.
+#    - Thay ngược lên nút `10`: `[9] + [10] + []` = `[9, 10]`.
+# 4. **Ghép tất cả lại tại gốc `8`:** `[3] + [8] + [9, 10]` = `[3, 8, 9, 10]`.
+
+# %% [markdown]
 # Cây dựng từ `[5, 2, 7, 1, 3]` có gốc `5`, con trái `2` (có hai con `1` và `3`), con phải `7`. Đường dài
 # nhất là `5 → 2 → 1`, ba nút, nên cao `3`. Lá là các nút không có con: `1`, `3`, `7`.
 #
@@ -316,6 +400,15 @@ for gia_tri in [1, 2, 3, 4, 5]:                #       \
 print(chieu_cao(goc_chuoi))    # 5, cây thành chuỗi: mỗi nút chỉ có con phải
 
 # %% [markdown]
+# **Chạy từng bước vòng `for` chèn `1, 2, 3, 4, 5`:**
+#
+# 1. **Chèn `1`:** cây đang rỗng (`goc_chuoi` là `None`), `chen_vd` tạo nút `1` làm gốc.
+# 2. **Chèn `2`:** tại gốc `1`, `2 < 1` sai nên rẽ phải. `1.phai` là `None`, tạo nút `2` ở đó.
+# 3. **Chèn `3`:** tại `1` rẽ phải, tại `2` cũng rẽ phải (`3 < 2` sai). `2.phai` là `None`, tạo nút `3`.
+# 4. **Chèn `4` rồi `5`:** mỗi số đi qua toàn bộ các nút trước, lần nào cũng rẽ phải, rồi thành con phải
+#    của nút cuối.
+# 5. **Kết quả:** không nút nào có con trái. `chieu_cao` đi theo nhánh phải `1 + (1 + (1 + (1 + 1)))` = `5`.
+#
 # `1, 2, 3, 4, 5` đã sắp, mỗi số mới lớn hơn mọi số trước nên luôn rẽ phải, và 5 nút xếp thành chuỗi cao 5.
 # Cây chuỗi không nhanh hơn một list. Cùng 15 giá trị `1` đến `15`, chèn từ nhỏ đến lớn thì cao 15, chèn
 # theo thứ tự `8, 4, 12, 2, 6, 10, 14, 1, 3, 5, 7, 9, 11, 13, 15` (giữa trước, rồi giữa của mỗi nửa) thì chỉ
@@ -619,18 +712,32 @@ print(duyet_dfs(mang_luoi_duong, "Nut A", set(), []))
 # ['Nut A', 'Nut B', 'Nut D', 'Nut C', 'Dich']
 
 # %% [markdown]
-# Vết chạy `duyet_dfs(mang_luoi_duong, "Nut A", set(), [])`:
+# **Chạy từng bước `duyet_dfs(mang_luoi_duong, "Nut A", set(), [])`** (viết tắt `A` là `"Nut A"`):
 #
-# | Bước | Thăm | `da_tham` sau khi thêm | Đỉnh kề, thứ tự thử |
-# |---|---|---|---|
-# | 1 | `Nut A` | `{A}` | `Nut B`, `Nut C`. Đi `Nut B` trước |
-# | 2 | `Nut B` | `{A, B}` | `Nut A` đã thăm, bỏ. `Nut D` chưa, đi |
-# | 3 | `Nut D` | `{A, B, D}` | `Nut B` đã thăm; `Nut C` chưa, đi |
-# | 4 | `Nut C` | `{A, B, D, C}` | `Nut A`, `Nut D` đều đã thăm. Hết đường, lùi về `Nut D` |
-# | 5 | `Dich` | `{A, B, D, C, Dich}` | `Nut D` thử tiếp đỉnh kề cuối là `Dich`, chưa thăm, đi. `Dich` không có khoá nên `.get` cho `[]`, hết đường |
+# ```
+#          Nut A
+#         /     \
+#     Nut B     Nut C
+#         \     /
+#          Nut D
+#            |
+#          Dich
+# ```
 #
-# Sau bước 5 mọi lớp đệ quy lùi dần về `Nut A`, các đỉnh kề còn lại đều đã thăm, hàm kết thúc. Thứ tự thăm
-# là `Nut A, Nut B, Nut D, Nut C, Dich`.
+# 1. **Bắt đầu tại `Nut A`:** thêm `A` vào `da_tham` và `thu_tu`, `thu_tu = [A]`. Đỉnh kề là `Nut B`, `Nut C`.
+#    Thử `Nut B` trước: chưa thăm, gọi `duyet_dfs(..., "Nut B", ...)` *(vòng `for` ở `Nut A` tạm dừng, chờ lời
+#    gọi này xong mới thử `Nut C`)*.
+# 2. **Tại `Nut B`:** `thu_tu = [A, B]`. Đỉnh kề `Nut A` đã có trong `da_tham`, bỏ. `Nut D` chưa, gọi xuống
+#    `Nut D`.
+# 3. **Tại `Nut D`:** `thu_tu = [A, B, D]`. Đỉnh kề `Nut B` đã thăm, bỏ. `Nut C` chưa, gọi xuống `Nut C`
+#    *(vòng `for` ở `Nut D` dừng lại, `Dich` chưa được thử)*.
+# 4. **Tại `Nut C`:** `thu_tu = [A, B, D, C]`. Đỉnh kề `Nut A`, `Nut D` đều đã thăm. Hết vòng `for`, hàm trả về,
+#    lùi lên `Nut D`.
+# 5. **Trở lại `Nut D`:** vòng `for` chạy tiếp tới đỉnh kề cuối là `Dich`, chưa thăm, gọi xuống.
+#    `thu_tu = [A, B, D, C, Dich]`. `Dich` không có khoá nên `.get` cho `[]`, trả về ngay.
+# 6. **Lùi dần về `Nut A`:** `Nut D` hết đỉnh kề, trả về `Nut B`. `Nut B` hết đỉnh kề, trả về `Nut A`. Ở
+#    `Nut A`, vòng `for` thử tiếp `Nut C`: đã thăm, bỏ. Hàm kết thúc với
+#    `['Nut A', 'Nut B', 'Nut D', 'Nut C', 'Dich']`.
 #
 # Bài mẫu: đếm số đỉnh đi tới được từ một đỉnh. Cùng khung DFS, nhưng trả về một số và dùng một `set` chung.
 
@@ -648,6 +755,21 @@ def dem_so_dinh_toi_duoc(do_thi, dinh_bat_dau, da_tham=None):    #  dem_so_dinh_
 
 print(dem_so_dinh_toi_duoc(mang_luoi_duong, "Nut A"))    # 5: Nut A, B, C, D và Dich
 
+# %% [markdown]
+# **Chạy từng bước `dem_so_dinh_toi_duoc(mang_luoi_duong, "Nut A")`:**
+#
+# 1. **Lời gọi đầu, tại `Nut A`:** không truyền `da_tham` nên nó là `None`, hàm tạo `set()` rỗng. Thêm `A`:
+#    `da_tham = {A}`. Đỉnh kề đầu tiên `Nut B` chưa có, gọi xuống và truyền chính set này.
+# 2. **Tại `Nut B`:** `da_tham` nhận từ lớp trên, không phải `None`, nên dùng tiếp set đó. Thêm `B`:
+#    `{A, B}`. `Nut A` đã có, bỏ. Gọi xuống `Nut D`.
+# 3. **Tại `Nut D`:** thêm `D`: `{A, B, D}`. `Nut B` đã có, bỏ. Gọi xuống `Nut C`.
+# 4. **Tại `Nut C`:** thêm `C`: `{A, B, D, C}`. `Nut A`, `Nut D` đều đã có. Hết đỉnh kề, trả về `Nut D`.
+# 5. **Trở lại `Nut D`:** thử tiếp `Dich`, chưa có, gọi xuống. Thêm `Dich`: `{A, B, D, C, Dich}`.
+# 6. **Lùi về `Nut A`:** đỉnh kề còn lại `Nut C` đã có, bỏ. `return len(da_tham)` = `5`.
+#
+# Các lời gọi ở lớp dưới cũng trả về một số, nhưng lớp trên không dùng số đó. Thứ lớp trên cần là cái set:
+# cả 5 lớp cùng thêm vào một set duy nhất, nên khi về tới `Nut A` set đã đủ 5 đỉnh.
+
 # %%
 # 💻 Ví dụ: duyệt không đánh dấu đỉnh đã đi qua
 def di_khong_danh_dau(do_thi, dinh):             #  di_khong_danh_dau(mang_luoi_duong, "Nut A"):
@@ -662,8 +784,17 @@ except RecursionError as loi:
     print("RecursionError:", loi)
 
 # %% [markdown]
-# `Nut A` sang `Nut B` rồi quay lại `Nut A`, cứ thế cho tới khi Python dừng. Đồ thị là cây (không có chu
-# trình) thì không cần `da_tham`. Hầu hết mạng thực tế có chu trình, nên cần.
+# **Chạy từng bước `di_khong_danh_dau(mang_luoi_duong, "Nut A")`:**
+#
+# 1. **Tại `Nut A`:** đỉnh kề đầu tiên là `Nut B`, gọi `di_khong_danh_dau(..., "Nut B")` *(chờ lời gọi này
+#    xong mới thử `Nut C`)*.
+# 2. **Tại `Nut B`:** đỉnh kề đầu tiên là `Nut A`. Hàm không có gì ghi lại rằng `Nut A` đã đi qua, nên gọi
+#    `di_khong_danh_dau(..., "Nut A")`.
+# 3. **Tại `Nut A` lần hai:** giống hệt bước 1, lại gọi xuống `Nut B`.
+# 4. **Lặp lại:** mỗi vòng `A -> B -> A` thêm hai lớp đệ quy, không lớp nào kết thúc. Tới khoảng 1000 lớp,
+#    Python dừng và báo `RecursionError`. Lời gọi đầu tiên chưa bao giờ tới được `Nut C`.
+#
+# Đồ thị là cây (không có chu trình) thì không cần `da_tham`. Hầu hết mạng thực tế có chu trình, nên cần.
 #
 # Mạng ECU dưới đây dùng cho các bài tập: `CAN` là đường truyền chung, `ECU` là bộ điều khiển trung tâm.
 
@@ -812,6 +943,23 @@ def dem_so_duong_di(do_thi, diem_dau, diem_cuoi, duong_di=None):                
 print(dem_so_duong_di(mang_luoi_duong, "Nut A", "Dich"))    # 2
 
 # %% [markdown]
+# **Chạy từng bước `dem_so_duong_di(mang_luoi_duong, "Nut A", "Dich")`** (viết tắt `A` là `"Nut A"`):
+#
+# 1. **Bắt đầu tại `Nut A`:** `duong_di = [A]`. Chưa phải đích, `tong = 0`. Đỉnh kề là `Nut B`, `Nut C`. Gọi
+#    nhánh `Nut B` trước, truyền `[A]` *(tạm dừng chờ nhánh này trả về một số rồi cộng vào `tong`)*.
+# 2. **Tính nhánh `Nut B`:**
+#    - `duong_di = [A, B]`. Đỉnh kề `Nut A` có trên đường, bỏ. Gọi xuống `Nut D` với `[A, B]`.
+#    - Tại `Nut D`: `duong_di = [A, B, D]`. `Nut B` có trên đường, bỏ. `Nut C` chưa có: gọi xuống,
+#      `duong_di = [A, B, D, C]`. Đỉnh kề của `Nut C` là `Nut A`, `Nut D`, đều có trên đường, nên trả `0`.
+#    - Vẫn tại `Nut D`, thử tiếp `Dich`: `duong_di = [A, B, D, Dich]`, gặp đích, trả `1`.
+#    - Thay ngược lên: `Nut D` có `tong = 0 + 1` = `1`, trả `1`. `Nut B` trả `1`.
+# 3. **Tính nhánh `Nut C`:**
+#    - `duong_di = [A] + [C]` = `[A, C]`. Đây là list mới, không có `B`, `D` của nhánh trước.
+#    - Tại `Nut D`: `duong_di = [A, C, D]`. `Nut B` chưa có trên đường này: gọi xuống, `[A, C, D, B]`, đỉnh kề
+#      của `Nut B` là `Nut A`, `Nut D` đều có, trả `0`. `Nut C` có, bỏ. `Dich`: gặp đích, trả `1`.
+#    - Thay ngược lên: `Nut D` trả `0 + 1` = `1`, `Nut C` trả `1`.
+# 4. **Ghép lại tại `Nut A`:** `tong = 1 + 1` = `2`.
+#
 # Hai đường: `Nut A → Nut B → Nut D → Dich` và `Nut A → Nut C → Nut D → Dich`. Cả hai đi qua `Nut D`. Nếu
 # dùng một `set` chung, đường thứ hai bị chặn ngay ở `Nut D` vì đường thứ nhất đã đánh dấu nó.
 #
@@ -886,6 +1034,19 @@ print(duyet_bfs(mang_ecu, "ECU"))
 # ['ECU', 'CAN', 'Pin', 'ABS', 'LiDAR', 'GPS', 'BanhTruoc']
 
 # %% [markdown]
+# **Chạy từng bước `duyet_bfs(mang_ecu, "ECU")`:**
+#
+# 1. **Ban đầu:** `da_tham = ["ECU"]`, `hang_doi = [ECU]`.
+# 2. **Vòng 1, lấy `ECU` ra:** đỉnh kề `CAN`, `Pin` chưa thăm, thêm vào cả `da_tham` lẫn cuối hàng.
+#    `hang_doi = [CAN, Pin]`.
+# 3. **Vòng 2, lấy `CAN` ra** (vào hàng sớm nhất): `ECU` đã thăm, bỏ. `ABS`, `LiDAR`, `GPS` chưa, thêm vào.
+#    `hang_doi = [Pin, ABS, LiDAR, GPS]`.
+# 4. **Vòng 3, lấy `Pin` ra:** đỉnh kề duy nhất `ECU` đã thăm, không thêm gì. `hang_doi = [ABS, LiDAR, GPS]`.
+# 5. **Vòng 4, lấy `ABS` ra:** `CAN` đã thăm. `BanhTruoc` chưa, thêm vào. `hang_doi = [LiDAR, GPS, BanhTruoc]`.
+# 6. **Vòng 5 tới 7, lấy lần lượt `LiDAR`, `GPS`, `BanhTruoc`:** đỉnh kề đều đã thăm. Hàng rỗng, `while` dừng.
+#
+# Kết quả là `da_tham` theo thứ tự được thêm vào: `['ECU', 'CAN', 'Pin', 'ABS', 'LiDAR', 'GPS', 'BanhTruoc']`.
+#
 # BFS thăm `CAN` và `Pin` (hai đỉnh kề của `ECU`) trước, rồi mới tới các đỉnh cách `ECU` hai bước. DFS ở bài
 # 2.2 thì từ `CAN` đi sâu xuống `ABS`, `BanhTruoc` trước khi quay lại. Cả hai đều thăm đủ 7 đỉnh, chỉ khác
 # thứ tự.
@@ -938,15 +1099,29 @@ print(fib_khong_memo(28))
 print("khong nho ket qua:", round(time.perf_counter() - bat_dau, 3), "giay")
 
 # %% [markdown]
-# Vết chạy `fib(5)` không nhớ: mỗi lời gọi tính lại từ đầu, dù giá trị đó đã tính rồi.
+# **Chạy từng bước `fib_khong_memo(4)`** (viết tắt là `fib`):
 #
-# | Lời gọi `fib(2)` | Xuất phát từ | Đã tính trước chưa? |
-# |---|---|---|
-# | lần 1 | `fib(5)` → `fib(4)` → `fib(3)` → `fib(2)` | chưa, tính từ đầu |
-# | lần 2 | `fib(5)` → `fib(4)` → `fib(2)` | có (lần 1), nhưng không nhớ, tính lại |
-# | lần 3 | `fib(5)` → `fib(3)` → `fib(2)` | có, vẫn tính lại lần thứ ba |
+# ```
+#               fib(4)
+#             /        \
+#        fib(3)         fib(2)
+#        /    \         /    \
+#   fib(2)   fib(1)  fib(1) fib(0)
+#   /    \
+# fib(1) fib(0)
+# ```
 #
-# `fib(2)` bị tính ba lần, đều ra `1`. Đó là các bài toán con lặp lại. Dưới đây là hai bản cùng đếm số lời
+# 1. **Bắt đầu tại `fib(4)`:** hàm tách thành `fib(3) + fib(2)` *(tạm dừng chờ 2 bên tính xong)*.
+# 2. **Tính nhánh trái `fib(3)`:**
+#    - `fib(3)` tách thành `fib(2) + fib(1)`.
+#    - Tính tiếp `fib(2)`: tách thành `fib(1) + fib(0)`. Cả hai chạm `n <= 1`, trả `1` và `0`, nên `fib(2)` = `1`.
+#    - `fib(1)` trả `1`. Thay ngược lên: `fib(3)` = `1 + 1` = `2`.
+# 3. **Tính nhánh phải `fib(2)`:** hàm không nhớ `fib(2) = 1` vừa tính ở bước 2, nên lại tách thành
+#    `fib(1) + fib(0)` = `1 + 0` = `1`.
+# 4. **Ghép lại tại `fib(4)`:** `2 + 1` = `3`.
+#
+# Tổng cộng 9 lời gọi, trong đó `fib(2)` bị tính 2 lần và `fib(1)` 3 lần, lần nào cũng ra cùng kết quả. Đó là
+# các bài toán con lặp lại. Dưới đây là hai bản cùng đếm số lời
 # gọi, ghi mỗi `n` được gọi vào list `dem`: bản không cache và bản có cache.
 
 # %%
@@ -985,6 +1160,22 @@ fib_cache_dem(20, {}, dem_co_cache)
 print(len(dem_khong_cache), len(dem_co_cache))    # 21891 39
 
 # %% [markdown]
+# **Chạy từng bước `fib_cache_dem(4, {}, dem)`** (viết tắt là `fib`; mỗi lời gọi đều ghi `n` vào `dem` trước):
+#
+# 1. **Bắt đầu tại `fib(4)`:** `4` chưa có trong `cache`, tách thành `fib(3) + fib(2)` *(tạm dừng chờ 2 bên)*.
+# 2. **Tính `fib(3)`:** chưa có trong `cache`, tách thành `fib(2) + fib(1)`.
+# 3. **Tính `fib(2)` lần đầu:** chưa có, tách thành `fib(1) + fib(0)`.
+#    - `fib(1)`: chưa có, `n <= 1` nên `ket_qua = 1`, ghi `cache[1] = 1`.
+#    - `fib(0)`: chưa có, `ket_qua = 0`, ghi `cache[0] = 0`.
+#    - Thay ngược lên: `fib(2)` = `1 + 0` = `1`, ghi `cache[2] = 1`.
+# 4. **Trở lại `fib(3)`, gọi `fib(1)`:** `1 in cache` đúng, trả `cache[1]` = `1` ngay. `fib(3)` = `1 + 1` = `2`,
+#    ghi `cache[3] = 2`.
+# 5. **Trở lại `fib(4)`, gọi `fib(2)`:** `2 in cache` đúng, trả `1` ngay, không tách tiếp. `fib(4)` = `2 + 1` =
+#    `3`, ghi `cache[4] = 3`.
+#
+# `dem = [4, 3, 2, 1, 0, 1, 2]`: 7 lời gọi, so với 9 của `fib_dem(4, dem)`. Hai lời gọi bị cắt là `fib(1)` và
+# `fib(0)` mà lần `fib(2)` thứ hai lẽ ra phải gọi.
+#
 # `fib(20)` mất 21 891 lời gọi khi không cache, 39 khi có cache. Bài mẫu memoization trên một bài toán khác:
 # đếm số cách leo hết `n` bậc thang, mỗi lần bước 1 hoặc 2 bậc. `cach(n) = cach(n-1) + cach(n-2)`, và
 # `cach(0) = cach(1) = 1`.
@@ -1007,6 +1198,21 @@ print(so_cach_leo_thang(5))     # 8
 print(so_cach_leo_thang(30))    # 1346269, chạy gần như tức thì
 
 # %% [markdown]
+# **Chạy từng bước `so_cach_leo_thang(3)`** (viết tắt là `cach`):
+#
+# 1. **Bắt đầu tại `cach(3)`:** không truyền `cache` nên tạo `cache = {}`. `3` chưa có trong `cache`, `3 > 1`,
+#    tách thành `cach(2) + cach(1)`, truyền cùng `cache` xuống *(tạm dừng chờ 2 bên)*.
+# 2. **Tính `cach(2)`:**
+#    - `2` chưa có trong `cache`, tách thành `cach(1) + cach(0)`.
+#    - `cach(1)` và `cach(0)` chạm `n <= 1`, mỗi lời gọi trả `1`, không ghi `cache`.
+#    - Thay ngược lên: `cach(2)` = `1 + 1` = `2`, ghi `cache[2] = 2`. Giờ `cache = {2: 2}`.
+# 3. **Tính `cach(1)` bên phải của `cach(3)`:** `1` không có trong `cache` (điều kiện dừng không ghi), `n <= 1`
+#    nên trả `1`.
+# 4. **Ghép lại tại `cach(3)`:** `2 + 1` = `3`, ghi `cache[3] = 3`. Kết thúc với `cache = {2: 2, 3: 3}`.
+#
+# Với `n` lớn hơn, sau khi nhánh trái `cach(n - 1)` chạy xong thì `cach(n - 2)` đã nằm trong `cache`, nên nhánh
+# phải trả về ngay ở dòng `if n in cache`.
+#
 # Tính chất của memoization:
 #
 # 1. `cache` là một dict dùng chung xuyên suốt mọi lớp đệ quy, truyền qua tham số ở mỗi lời gọi. Mỗi lớp
@@ -1043,6 +1249,15 @@ print(so_cach_leo_thang_lru(30))
 print(so_cach_leo_thang_lru.cache_info())    # hits=28, misses=31
 
 # %% [markdown]
+# **Chạy từng bước nếu gọi `so_cach_leo_thang_lru(5)` khi cache còn trống** (viết tắt là `f`):
+#
+# 1. **`f(5)`:** chưa nhớ, `misses` thêm 1. Tách thành `f(4) + f(3)`.
+# 2. **Đi xuống nhánh trái:** `f(4)`, `f(3)`, `f(2)`, `f(1)`, `f(0)` lần lượt được gọi lần đầu, mỗi lời gọi thêm
+#    1 vào `misses`. `f(1)`, `f(0)` trả `1`, Python nhớ cả hai.
+# 3. **Trở lại `f(3)`, gọi `f(1)`:** đã nhớ, trả `1` ngay, `hits` thêm 1. Tương tự, `f(4)` gọi `f(2)` và `f(5)`
+#    gọi `f(3)` đều đã nhớ, thêm 2 vào `hits`.
+# 4. **Kết quả:** `f(5)` = `8`, `misses = 6` (n từ 0 tới 5), `hits = 3`.
+#
 # 31 giá trị `n` từ 0 đến 30 mỗi giá trị tính một lần (`misses=31`), còn 28 lần gặp lại giá trị đã có
 # (`hits=28`). Đây chính là việc `so_cach_leo_thang` ở trên làm bằng tay.
 #
@@ -1180,6 +1395,19 @@ kiem_tra_3_3(so_cach_leo_thang)
 # | `module_mat_lien_lac(mang_ecu, "ABS")` | `{"BanhTruoc"}` |
 # | `module_mat_lien_lac(mang_ecu, "CAN")` | `{"ABS", "BanhTruoc", "LiDAR", "GPS"}` |
 # | `module_mat_lien_lac(mang_ecu, "Pin")` | `set()` |
+#
+#
+# **Kết quả đúng của `module_mat_lien_lac(mang_ecu, "ABS")`, từng bước:**
+#
+# 1. **Bỏ module hỏng:** `mang_con_lai` là mạng không còn khoá `"ABS"`, còn 6 khoá: `ECU`, `CAN`, `BanhTruoc`,
+#    `LiDAR`, `GPS`, `Pin`.
+# 2. **Tìm các module còn tới được từ `ECU`:** `tap_toi_duoc` đi `ECU -> CAN`. Từ `CAN` thử `ABS`: tên `ABS` vẫn
+#    nằm trong list kề của `CAN` nên được thêm vào set, nhưng `ABS` không còn khoá nên `.get` cho `[]`, không đi
+#    tiếp được tới `BanhTruoc`. Tiếp theo là `LiDAR`, `GPS`, rồi quay về `ECU` đi `Pin`.
+#    `toi_duoc = {"ECU", "CAN", "ABS", "LiDAR", "GPS", "Pin"}`.
+# 3. **Lấy hiệu:** các khoá của `mang_con_lai` trừ đi `toi_duoc`, còn `{"BanhTruoc"}`. `ABS` có trong `toi_duoc`
+#    nhưng không có trong `mang_con_lai`, nên không xuất hiện trong kết quả.
+# 4. **Sau lời gọi:** `mang_ecu` vẫn đủ 7 module, gọi tiếp `module_mat_lien_lac(mang_ecu, "CAN")` vẫn đúng.
 #
 # **Bộ chấm:** 7 kịch bản, gồm gọi hai lần trên cùng một mạng, và kiểm tra mạng truyền vào không bị đổi.
 
